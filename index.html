@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d0620">
+<title>Para Mónica</title>
+<meta name="claude:search" content="Regalo digital de fin de año: un sobre con sello de cera que al tocarlo se abre y muestra un ramo de rosas con pétalos hechos de letras. Cada rosa de color rosa guarda una carta y la rosa blanca se abre a medianoche con cuenta regresiva, un espectáculo de fuegos artificiales sobre una ciudad que forma Feliz 2027 y lluvia de pétalos. Fondo ciruela oscuro, papel marfil y música suave.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Figtree:wght@400;600&family=Gloock&display=swap">
+<style>
+/* Noche color vino, rosas rojas hechas de letras, papel rosa y marfil */
+:root{color-scheme:dark;--wine:#1d0620;--red:#cf3570;--paper:#f3e4cf;--ivory:#fff3ea;--ink:#351030}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 50% 42%,#54164f,#1d0620 72%) var(--wine);color:var(--ivory);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ivory);outline-offset:4px}
+.scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,30px);padding:20px 16px;text-align:center;transition:opacity .8s}
+.scene[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#intro h1{font-size:clamp(38px,9vw,60px)}
+#env{position:relative;width:min(84vw,440px);aspect-ratio:3/2;filter:drop-shadow(0 22px 26px #0009)}
+#env svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#flap{transform-origin:150px 4px;transition:transform .7s ease-in}
+#seal{position:absolute;left:50%;top:53%;width:27%;translate:-50% -50%;transition:opacity .35s,scale .35s}
+#env.open #flap{transform:scaleY(-.9)}
+#env.open #seal{opacity:0;scale:1.5}
+</style>
+<main id="intro" class="scene">
+  <h1 id="para">Para ti</h1>
+  <button id="env" aria-label="Abrir el sobre">
+    <svg viewBox="0 0 300 200" aria-hidden="true">
+      <rect x="2" y="4" width="296" height="194" rx="5" fill="#d9c3a8"/>
+      <path d="M2 10 122 112 2 194Z" fill="#f3e4cf"/><path d="M298 10 178 112 298 194Z" fill="#ead7bd"/>
+      <path d="M4 198 138 98Q150 90 162 98L296 198Z" fill="#fff7ea"/>
+      <path id="flap" d="M3 4H297L163 113Q150 123 137 113Z" fill="#fffaf1" stroke="#dcc6a8"/>
+    </svg>
+    <canvas id="seal" width="260" height="260"></canvas>
+  </button>
+  <p style="margin:0">Toca el sello para abrirlo</p>
+</main>
+
+<style>
+#ramo{gap:clamp(8px,1.6vh,18px)}
+#ramo h2{font-size:clamp(28px,6vw,44px)}
+#ramo p{margin:0}
+#stage{position:relative;width:min(94vw,540px,calc((100dvh - 190px)*.84));aspect-ratio:400/476;flex:none}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.r{position:absolute;aspect-ratio:1;translate:-50% -50%;border-radius:50%}
+.r canvas{display:block;width:100%;height:100%;pointer-events:none}
+button.r{transition:scale .25s}button.r:hover,button.r:focus-visible{scale:1.08}
+.in .r{animation:bloom 1s both cubic-bezier(.2,1.3,.4,1)}
+@keyframes bloom{from{transform:scale(0) rotate(-80deg)}}
+.tag{position:absolute;left:50%;top:50%;width:32%;translate:-50% -50%;filter:drop-shadow(0 2px 3px #0008)}
+.seen .tag{display:none}
+#clock{font:400 clamp(26px,6vw,36px)/1.1 Gloock,Georgia,serif;font-variant-numeric:tabular-nums}
+#snd{position:fixed;top:12px;right:12px;z-index:3;min-height:44px;padding:0 14px;border-radius:22px;background:#0005}
+</style>
+<section id="ramo" class="scene" hidden>
+  <h2>Cada rosa guarda una carta</h2>
+  <p id="left"></p>
+  <div id="stage"></div>
+  <div id="countdown"><p id="cap">La rosa blanca se abre a las 12:00</p><div id="clock"></div></div>
+</section>
+<button id="snd" hidden>Quitar música</button>
+
+<style>
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+dialog{border:1px solid #dcc6a8;padding:0;margin:auto;width:min(calc(100vw - 24px),740px);max-width:100%;max-height:min(calc(100dvh - 24px),920px);overflow:hidden;color:var(--ink);background:#fff6ef;border-radius:12px;box-shadow:0 30px 70px #000b}
+dialog::backdrop{background:#120316b8;backdrop-filter:blur(3px)}
+dialog[open]{display:flex;flex-direction:column;animation:up .5s both cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(60px) rotate(-3deg);opacity:0}}
+.sheet{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#ba7796 #f4e9dd;padding:clamp(24px,4.5vw,42px) clamp(23px,6vw,60px);background:linear-gradient(145deg,#fffaf5,#fff6e9);text-align:left;}
+#big{display:block;flex:none;width:100%;height:clamp(95px,17dvh,155px);object-fit:cover;background:#2d0a2a}
+.sheet h2{font-size:clamp(29px,5.5vw,42px);color:#a3224f;text-align:center;margin:0 0 24px;text-wrap:balance}
+.sheet h2::after{content:"❦";display:block;font:24px/1.1 Georgia,serif;color:#bb7798;margin:15px auto 0}
+#txt{font:500 clamp(23px,3.7vw,28px)/1.42 Caveat,Georgia,serif;overflow-wrap:break-word}
+#txt p{margin:0 0 1em}
+#txt p:last-child{margin-bottom:0}
+#txt .firma{margin-top:1.35em;text-align:right;color:#a3224f;font-weight:600}
+.card-footer{flex:none;padding:12px 20px 14px;background:#fff6ef;border-top:1px solid #e8d5c0;text-align:center}
+#back{min-height:46px;padding:0 24px;border-radius:23px;background:var(--red);color:#fff;font-weight:600}
+#back:focus-visible{outline-color:#351030}
+@media(max-width:480px){.sheet{padding:23px 23px 28px}.sheet h2{margin-bottom:19px}#txt{font-size:23px;line-height:1.42}.card-footer{padding:9px 16px 11px}}
+@media(max-height:500px){#big{height:55px}.sheet{padding-top:16px;padding-bottom:18px}.card-footer{padding:6px 15px}.sheet h2{margin-bottom:10px}.sheet h2::after{margin-top:6px}}
+</style>
+<dialog id="card" aria-labelledby="tit"><canvas id="big" width="960" height="340" aria-hidden="true"></canvas><article class="sheet" tabindex="0"><h2 id="tit"></h2><div id="txt"></div></article><div class="card-footer"><button id="back">Volver al ramo</button></div></dialog>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<style>
+#show{position:fixed;inset:0;z-index:4;background:#0b0310;animation:entra .6s both}
+#show[hidden]{display:none}
+#show canvas{width:100%;height:100%;display:block}
+#salta{position:absolute;right:14px;bottom:14px;min-height:44px;padding:0 18px;border-radius:22px;background:#fff2}
+@keyframes entra{from{opacity:0}}
+</style>
+<div id="show" hidden><canvas id="cielo" role="img" aria-label="Fuegos artificiales que forman Feliz 2027 Mónica"></canvas><button id="salta">Ir a la carta</button></div>
+
+<style id="responsive">
+/* Pantallas táctiles, altura visible real y áreas seguras de iOS/Android. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px)}
+.scene{height:100vh;height:100dvh;bottom:auto;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;justify-content:flex-start;justify-content:safe center;padding:calc(20px + var(--safe-top)) calc(16px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(16px + var(--safe-left))}
+.scene>*{flex:none;max-width:100%}
+#intro h1{font-size:clamp(34px,9vw,60px)}
+#env{width:min(84vw,440px);max-width:100%;touch-action:manipulation}
+#ramo{padding-top:calc(54px + var(--safe-top))}
+#stage{width:min(94vw,540px);width:min(94vw,540px,max(238px,calc((100dvh - 218px - var(--safe-top) - var(--safe-bottom)) * .84)));max-width:100%}
+#countdown{max-width:100%;padding:0 4px}
+#clock{overflow-wrap:anywhere}
+#snd{top:calc(8px + var(--safe-top));right:calc(10px + var(--safe-right));background:#1d0620de;min-height:44px;touch-action:manipulation}
+button.r,#back,#salta{touch-action:manipulation}
+#card{position:fixed;inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);width:min(calc(100vw - 24px - var(--safe-left) - var(--safe-right)),740px);max-height:min(calc(100vh - 24px - var(--safe-top) - var(--safe-bottom)),920px);max-height:min(calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom)),920px)}
+.sheet{-webkit-overflow-scrolling:touch;touch-action:pan-y;outline-offset:-4px}
+#show{height:100vh;height:100dvh;bottom:auto}
+#salta{right:calc(14px + var(--safe-right));bottom:calc(14px + var(--safe-bottom));background:#1d0620bd}
+@media (max-width:600px){
+  .scene{gap:14px;padding-left:calc(12px + var(--safe-left));padding-right:calc(12px + var(--safe-right))}
+  #intro p{font-size:15px}
+  #ramo{gap:9px;padding-bottom:calc(16px + var(--safe-bottom))}
+  #ramo h2{font-size:clamp(25px,6.6vw,33px)}
+  #ramo p{font-size:14px;line-height:1.35}
+  #clock{font-size:clamp(25px,7.6vw,34px);margin-top:4px}
+  #snd{padding:0 12px;font-size:13px}
+  #card{width:calc(100vw - 16px - var(--safe-left) - var(--safe-right));max-height:calc(100vh - 16px - var(--safe-top) - var(--safe-bottom));max-height:calc(100dvh - 16px - var(--safe-top) - var(--safe-bottom));border-radius:14px}
+  #big{height:clamp(75px,13dvh,120px)}
+  .sheet{padding:24px clamp(17px,5.5vw,32px) 28px}
+  .sheet h2{font-size:clamp(26px,7vw,36px);margin-bottom:17px}
+  #txt{font-size:clamp(21px,5.8vw,25px);line-height:1.45}
+  .card-footer{padding:9px 12px 11px}
+  #back{width:100%;max-width:360px;min-height:48px}
+}
+@media (hover:none) and (pointer:coarse){
+  button.r:hover{scale:1}
+  button.r:active{scale:.97}
+  button.r:focus-visible{scale:1.06}
+}
+/* En horizontal, el ramo y el reloj quedan lado a lado. */
+@media (orientation:landscape) and (max-height:560px){
+  #intro h1{font-size:clamp(28px,7vh,42px)}
+  #intro{gap:12px;padding-top:calc(14px + var(--safe-top));padding-bottom:calc(14px + var(--safe-bottom))}
+  #env{width:min(55vw,390px,max(200px,calc((100dvh - 105px - var(--safe-top) - var(--safe-bottom)) * 1.5)))}
+  #ramo:not([hidden]){display:grid;grid-template-columns:minmax(180px,1fr) minmax(160px,1fr);grid-template-rows:auto auto auto;justify-items:center;align-items:center;align-content:center;gap:7px 20px;padding:calc(50px + var(--safe-top)) calc(16px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(16px + var(--safe-left))}
+  #ramo h2{grid-area:1/2/2/3;align-self:end;font-size:clamp(24px,4.1vw,34px)}
+  #left{grid-area:2/2/3/3;font-size:14px}
+  #stage{grid-area:1/1/4/2;width:min(100%,max(205px,calc((100dvh - 66px - var(--safe-top) - var(--safe-bottom)) * .84)))}
+  #countdown{grid-area:3/2/4/3;align-self:start}
+  #clock{font-size:clamp(24px,4vw,32px)}
+  #card{max-height:calc(100vh - 12px - var(--safe-top) - var(--safe-bottom));max-height:calc(100dvh - 12px - var(--safe-top) - var(--safe-bottom))}
+  #big{height:55px}
+  .sheet{padding:14px 26px 20px}
+  .sheet h2{margin-bottom:12px}
+  #txt{font-size:22px}
+  .card-footer{padding:6px 12px}
+}
+/* Si el alto disponible es mínimo, conservar el desplazamiento vertical. */
+@media (max-height:330px){#ramo:not([hidden]){align-content:start}#intro{justify-content:flex-start}}
+</style>
+
+<script>
+{
+/* ===== PERSONALIZA AQUÍ ===== */
+const NOMBRE = "Mónica";              // "Para ti"
+const FIRMA = "Con todo mi amor, para siempre";
+const PALABRA = "MÓNICA TE AMO ";      // lo que se lee en los pétalos
+const CARTAS = [
+  [
+    "Para tu corazón",
+    "Mónica, cuando pienso en lo que siento por ti, me cuesta encontrar una manera de explicarlo sin que las palabras se queden pequeñas. No quisiera que estas rosas fueran solamente un detalle bonito; quisiera que cada una llevara algo de mí hasta tu corazón.\n\nHay un cariño que se va quedando, que no necesita anunciarse a cada momento para ser inmenso. Es el que encuentro cuando recuerdo nuestras pláticas, cuando escucho una canción y pienso que te gustaría, o cuando deseo que tu día haya sido un poquito más amable de lo que esperabas. Ese es el amor que me nace regalarte.\n\nQuiero que guardes estas letras como guardarías una flor entre las páginas de un libro. Si el tiempo pasa y un día vuelves a encontrarlas, ojalá puedas sentir la misma ternura con la que hoy las estoy escribiendo. Porque, Mónica, quererte es una de esas cosas que hacen bonito el simple hecho de existir."
+  ],
+  [
+    "Tu nombre",
+    "Tu nombre tiene una cualidad que no sé explicar del todo. Seis letras que, siendo tan simples, pueden despertar tantas cosas en mí: una sonrisa, una ilusión, el recuerdo de una conversación o las ganas de dedicarte algo que ningún objeto podría expresar.\n\nA veces pienso que hay canciones que cambian completamente cuando encontramos a alguien a quien deseamos dedicárselas. Una melodía que antes era solamente música se convierte en un pensamiento, una frase se vuelve una confesión y hasta una pausa parece tener tu nombre. Contigo me sucede algo así: descubro significados en cosas que antes escuchaba sin prestarles tanta atención.\n\nMe gusta que existan pequeños detalles que me lleven a ti, aunque estés lejos o aunque el día sea demasiado ocupado. Es una forma silenciosa de tenerte presente. Y si alguna vez te preguntas por qué quise regalarte este ramo, es porque incluso una flor hecha de palabras puede decir algo verdadero: Mónica, te amo."
+  ],
+  [
+    "Lo que admiro de ti",
+    "Hay cosas de ti que me gustan, Mónica, y otras que despiertan en mí una admiración mucho más profunda. Me gusta pensar en la persona que eres, con tus maneras de sentir, de preocuparte por aquello que te importa y de seguir adelante, incluso cuando no es sencillo.\n\nOjalá pudiera prestarte mis ojos durante unos minutos. Tal vez así entenderías que para mí tu belleza no termina en lo que se puede ver. Está también en la humanidad de tu corazón, en tus emociones y en esa parte de ti que no siempre muestras a los demás. No tienes que demostrar fortaleza todos los días para que siga admirándote.\n\nQuiero que nunca olvides que mereces sentir orgullo por quien eres, por lo que has aprendido y por todo aquello que todavía puedes construir. Y si un día dudas de ti, espero que estas palabras te recuerden que hay alguien que encuentra algo profundamente hermoso en conocerte."
+  ],
+  [
+    "Ábrela cuando te canses",
+    "Esta rosa no te pide que sonrías. Tampoco que estés bien, que respondas enseguida ni que encuentres la solución a todo aquello que te preocupa. Es solamente una invitación a descansar un ratito y a tratarte con la misma ternura que mereces recibir de los demás.\n\nMe gustaría poder sentarme a tu lado en esos días en los que el cansancio pesa más de la cuenta. Llevarte un poco de calma, dejar que hables si tienes ganas de hablar y acompañar tu silencio si eso es lo que necesitas. No siempre hace falta tener las respuestas; a veces basta con saber que alguien está dispuesto a escucharnos.\n\nMi querida Mónica, nunca confundas descansar con rendirte. Date permiso de tener días lentos, de cuidar tu corazón y de poner tu bienestar primero. Y si estas líneas pueden hacerte sentir aunque sea un poquito acompañada, esta rosa habrá cumplido su propósito. Te quiero también cuando no tienes fuerzas para decir nada."
+  ],
+  [
+    "Amor de verdad",
+    "Para mí, amarte de verdad significa mucho más que escribirte palabras bonitas. Significa desear que tu vida esté llena de aquello que te haga bien, que puedas perseguir tus sueños, que encuentres tus propios caminos y que tengas la libertad de ser quien quieras ser.\n\nNo quisiera que mi amor fuera una obligación ni una exigencia. Quisiera que fuera un afecto sincero, de esos que respetan los silencios, comprenden que cada persona tiene sus tiempos y valoran cada momento compartido sin darlo por hecho. Me emociona pensar en todo lo que todavía podríamos descubrir, pero también quiero agradecer lo que ya hemos podido vivir, sin intentar apresurar la historia.\n\nTe quiero con la sinceridad de quien desea verte bien y con la ilusión de poder formar parte de algunos de tus mejores recuerdos. No porque espere que me debas algo, sino porque tu felicidad importa para mí. Ese es el amor que quiero ofrecerte, con paciencia, respeto y todo mi corazón."
+  ],
+  [
+    "Lo que pido por ti",
+    "Si pudiera escribir un deseo para ti en cada pétalo de este ramo, los llenaría de cosas que el dinero no puede comprar. Salud, noches tranquilas, días luminosos, motivos inesperados para reír y la serenidad de saber que no tienes que cargar sola con todo.\n\nPediría que nunca te falte la confianza para perseguir aquello que realmente deseas. Que encuentres personas que sepan cuidarte y valorarte, que puedas mirar hacia atrás con orgullo y hacia adelante con ilusión. Que incluso cuando la vida se ponga difícil, siempre encuentres alguna pequeña razón para seguir creyendo en las cosas buenas.\n\nY, si pudiera añadir un deseo un poquito egoísta, pediría que el próximo año me regalara más oportunidades de escucharte reír y de compartir contigo esos momentos que parecen pequeños, pero se quedan guardados en el corazón. No sé qué podrá concedernos el futuro, Mónica, pero deseo de todo corazón que te sorprenda de la manera más hermosa."
+  ]
+];
+const FINAL = ["Feliz 2027, Mónica", "Mi querida Mónica, si estás leyendo esto, un año acaba de terminar y otro comienza. Entre tantas personas celebrando, tantos deseos y tantos colores iluminando la noche, quería que existiera un instante pequeño que pudiera dedicarte solamente a ti.\n\nLas demás rosas guardan distintas maneras de decirte lo mucho que significas para mí. Esta, en cambio, guarda un deseo: que al comenzar el 2027 no te falte la ilusión de seguir escribiendo tu propia historia, ni la certeza de que mereces todo lo bonito que la vida pueda ofrecerte.\n\nGracias por las risas, por las pláticas que hacen que el tiempo pase sin darse cuenta y por esos momentos que convierten los días comunes en recuerdos especiales. Quería regalarte algo que no se marchitara con el paso de las horas, un rincón al que puedas volver cuando quieras recordar que eres importante para alguien. Quizás por eso elegí estas flores: no son de papel ni tienen perfume, pero llevan palabras escritas con muchísimo cariño.\n\nNo sé qué caminos nos tenga preparados este año. Ojalá nos permita compartir nuevas canciones, conversaciones y sonrisas; ojalá también te dé tiempo para cumplir tus sueños, sanar lo que necesites sanar y disfrutar de las pequeñas alegrías que a veces pasan desapercibidas.\n\nDe todos los deseos que podría pedir esta medianoche, el mío es sencillo: que estés bien, que seas feliz y que nunca olvides lo valioso que es tu corazón.\n\nFeliz 2027, Mónica. Gracias por existir y por permitirme dedicarte un pedacito de mi mundo. Te amo, y espero que esta noche lo puedas sentir."];
+const META = new Date(2027,0,1);
+/* ============================ */
+
+const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const abierta=()=>Date.now()>=META||location.hash==='#final';
+$('para').textContent='Para '+NOMBRE;
+
+/* Rosa: capas de pétalos con texto en arco */
+const TONOS={roja:['#6e1038','#d23c78','#ffb0cb','255,238,244'],blanca:['#dfbfb4','#fbeae0','#fffaf4','176,16,40']};
+function rosa(size,tono,seed){
+  const c=document.createElement('canvas');c.width=c.height=size;
+  const g=c.getContext('2d'),R=size*.47,[d,m,l,t]=TONOS[tono];
+  let s=seed,k=0;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  g.translate(size/2,size/2);g.textAlign='center';g.textBaseline='middle';
+  [5,5,5,4,3,3,2].forEach((n,L)=>{
+    const r=R*[1,.9,.74,.59,.45,.31,.19][L],off=L*.63+rnd()*.3;
+    for(let i=0;i<n;i++){
+      const w=r*(n>4?.74:n>3?.86:1);
+      g.save();g.rotate(off+i*6.2832/n+(rnd()-.5)*.22);g.translate((rnd()-.5)*r*.06,-r*.05*rnd());
+      const p=new Path2D();p.moveTo(0,0);
+      p.bezierCurveTo(w*1.1,r*.1,w*1.12,r*.74,w*.42,r*.86);p.quadraticCurveTo(w*.1,r*.92,0,r*1.03);p.quadraticCurveTo(-w*.1,r*.92,-w*.42,r*.86);
+      p.bezierCurveTo(-w*1.12,r*.74,-w*1.1,r*.1,0,0);
+      const f=g.createRadialGradient(0,0,r*.25,0,0,r);f.addColorStop(0,d);f.addColorStop(.5,d);f.addColorStop(.86,m);f.addColorStop(1,l);
+      g.shadowColor=tono==='roja'?'#3a0620':'#7a3b3a';g.shadowBlur=size*.06;g.fillStyle=f;g.fill(p);g.shadowBlur=0;
+      g.clip(p);
+      const fs=Math.max(size*.026,7);g.font=`700 ${fs}px ui-monospace,Menlo,Consolas,monospace`;
+      for(let q=r*.94;q>r*.42;q-=fs*1.02){
+        g.fillStyle=`rgba(${t},${.08+.5*(q/r)**4})`;
+        const st=fs*.68/q;
+        for(let a=.95;a>-.95;a-=st){g.save();g.rotate(a);g.fillText(PALABRA[k++%PALABRA.length],0,q);g.restore()}
+      }
+      g.lineWidth=size*.014;g.strokeStyle=l;g.globalAlpha=.75;g.stroke(p);g.restore();
+    }
+  });
+  return c;
+}
+const S=[rosa(420,'roja',7),rosa(420,'roja',91),rosa(420,'roja',333)],W=rosa(460,'blanca',52);
+
+/* Sello de cera */
+{const g=$('seal').getContext('2d');g.translate(130,130);g.beginPath();
+ for(let a=0;a<6.3;a+=.1){const r=112+6*Math.sin(a*5)+4*Math.sin(a*8+1);g.lineTo(r*Math.cos(a),r*Math.sin(a))}
+ g.fillStyle='#b02a5f';g.shadowColor='#0008';g.shadowBlur=12;g.shadowOffsetY=5;g.fill();g.shadowColor='transparent';
+ g.beginPath();g.arc(0,0,92,0,7);g.fillStyle='#861a45';g.fill();g.drawImage(S[0],-88,-88,176,176)}
+
+/* Ramo */
+const leaf=(x,y,a,s=1)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M0 0C26-14 30-52 0-84-30-52-26-14 0 0Z" fill="#2f6b3c"/><path d="M0 0C26-14 30-52 0-84Z" fill="#1f4f2c"/></g>`;
+const POS=[[200,66],[104,104],[296,104],[90,204],[310,204],[200,256]];
+const FILL=[[148,60],[252,60],[62,150],[338,150],[146,232],[254,232],[150,128],[250,128]];
+const put=(el,x,y,d,src,rot,i)=>{el.className='r';el.style.cssText=`left:${x/4}%;top:${y/4.76}%;width:${d/4}%;animation-delay:${i*.09}s`;
+  const c=document.createElement('canvas');c.width=c.height=src.width;const g=c.getContext('2d');g.translate(c.width/2,c.width/2);g.rotate(rot);g.drawImage(src,-c.width/2,-c.width/2);el.append(c);$('stage').append(el)};
+$('stage').innerHTML=`<svg viewBox="0 0 400 476" aria-hidden="true">
+ <path d="M12 118 88 40 150 22 200 4 250 22 312 40 388 118 226 398H174Z" fill="#d9c3a8"/><path d="M200 4 250 22 312 40 388 118 226 398H200Z" fill="#c4a98a"/>
+ ${leaf(120,80,-38)}${leaf(280,80,38)}${leaf(70,170,-78)}${leaf(330,170,78)}${leaf(172,56,-14,.8)}${leaf(230,56,16,.8)}
+ <g stroke="#2f6b3c" stroke-width="7" stroke-linecap="round"><path d="M190 390 150 468M196 390 178 474M202 390 204 476M207 390 230 473M212 390 254 465"/></g></svg>`;
+let n=0;
+FILL.forEach(([x,y],i)=>put(document.createElement('div'),x,y,92,S[i%3],i*1.7,n++));
+const vistas=new Set((()=>{try{return JSON.parse(localStorage.getItem('ramo-monica-vistas'))||[]}catch{return[]}})());
+const TAG='<svg class="tag" viewBox="0 0 40 28" aria-hidden="true"><rect width="40" height="28" rx="2" fill="#fff3ea"/><path d="M1 1 20 16 39 1" fill="none" stroke="#c4a98a" stroke-width="2"/><circle cx="20" cy="15" r="4.5" fill="#cf3570"/></svg>';
+const boton=(x,y,d,src,rot,label,fn)=>{const b=document.createElement('button');put(b,x,y,d,src,rot,n++);b.setAttribute('aria-label',label);b.insertAdjacentHTML('beforeend',TAG);b.onclick=fn;return b};
+const rosas=CARTAS.map((c,i)=>POS[i]&&boton(...POS[i],118,S[i%3],i*2.1,'Carta: '+c[0],()=>{ver(...c);marcar(i)}));
+const blanca=boton(200,162,134,W,0,'Rosa blanca, carta de medianoche',()=>{
+  if(abierta()){blanca.classList.add('seen');espectaculo(()=>{ver(...FINAL,false,true);fiesta()})}
+  else ver('Todavía no','Esta es la última carta y se abre sola cuando den las 12.\nGuarda este link y vuelve a medianoche.',true,true);
+});
+$('stage').insertAdjacentHTML('beforeend',`<svg viewBox="0 0 400 476" aria-hidden="true">
+ <path d="M12 176Q110 250 214 306L226 398H174Q70 300 12 176Z" fill="#f3e4cf"/><path d="M388 176Q290 250 186 306L174 398H226Q330 300 388 176Z" fill="#fff7ea"/>
+ <path d="M388 176Q290 250 186 306" fill="none" stroke="#fff3ea" stroke-width="3"/><path d="M200 316 196 396M226 306 208 396" stroke="#ead7bd" stroke-width="3"/>
+ <path d="M196 396 160 462 176 458 184 470 206 400ZM204 396 240 462 224 458 216 470 196 400Z" fill="#d23c78"/>
+ <path d="M200 394C160 352 122 366 126 392 130 420 172 416 200 394Z" fill="#cf3570"/><path d="M200 394C240 352 278 366 274 392 270 420 228 416 200 394Z" fill="#cf3570"/>
+ <path d="M200 394C172 378 150 378 146 391 152 404 176 404 200 394ZM200 394C228 378 250 378 254 391 248 404 224 404 200 394Z" fill="#8f1d4b"/><rect x="187" y="382" width="26" height="25" rx="7" fill="#f26a9c"/></svg>`);
+
+function pinta(){rosas.forEach((b,i)=>b?.classList.toggle('seen',vistas.has(i)));
+  const f=CARTAS.length-vistas.size;$('left').textContent=f>0?(f===1?'Te falta 1 por abrir':`Toca una. Te faltan ${f} por abrir`):'Ya las leíste todas. Queda la blanca'}
+function marcar(i){vistas.add(i);try{localStorage.setItem('ramo-monica-vistas',JSON.stringify([...vistas]))}catch{}pinta()}
+const G=[rosa(1000,'roja',7),rosa(1000,'blanca',52)];
+function ver(t,x,sin,b){
+  $('big').getContext('2d').drawImage(G[b?1:0],20,b?300:330,960,340,0,0,960,340);
+  $('tit').textContent=t;
+  const txt=$('txt');txt.replaceChildren();
+  x.split(/\n+/).filter(Boolean).forEach(s=>{const p=document.createElement('p');p.textContent=s;txt.append(p)});
+  if(!sin){const firma=document.createElement('p');firma.className='firma';firma.textContent=FIRMA;txt.append(firma)}
+  $('card').showModal();document.querySelector('.sheet').scrollTop=0;
+}
+$('back').onclick=()=>$('card').close();
+$('card').onclick=e=>{if(e.target===$('card'))$('card').close()};
+pinta();
+
+/* Cuenta regresiva */
+let lista=false;
+function reloj(){
+  if(abierta()){if(!lista){lista=true;$('cap').textContent='Ya es hora';$('clock').textContent='Abre la rosa blanca';if(!$('ramo').hidden)fiesta()}return}
+  const s=Math.ceil((META-Date.now())/1000),d=Math.floor(s/86400),z=v=>String(v).padStart(2,'0');
+  $('clock').textContent=(d?d+' d ':'')+z(Math.floor(s/3600)%24)+':'+z(Math.floor(s/60)%60)+':'+z(s%60);
+}
+reloj();setInterval(reloj,500);addEventListener('hashchange',reloj);
+
+/* Pétalos y fuegos artificiales */
+const fx=$('fx'),F=fx.getContext('2d');let vw,vh,pet=[],chis=[],hasta=0,prox=0,corre=false;
+const talla=()=>{const q=Math.min(devicePixelRatio||1,2);vw=innerWidth;vh=innerHeight;fx.width=vw*q;fx.height=vh*q;F.setTransform(q,0,0,q,0,0)};
+talla();addEventListener('resize',talla);
+const azar=(a,b)=>a+Math.random()*(b-a);
+const petalo=o=>({x:azar(0,vw),y:azar(-vh,-20),vx:azar(-.3,.3),vy:azar(.6,1.5),a:azar(0,6),va:azar(-.03,.03),s:azar(6,12),c:['#cf3570','#b02a5f','#ffb0cb'][Math.floor(azar(0,3))],...o});
+function estalla(){const x=azar(.12,.88)*vw,y=azar(.1,.5)*vh,c=['#ffb0cb','#fff3ea','#ffc46b','#f4a6c0'][Math.floor(azar(0,4))];
+  for(let i=0;i<70;i++){const a=i/70*6.2832,v=azar(1.5,5.5);chis.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:1,c})}}
+function fiesta(){if(calm)return;hasta=performance.now()+14000;arranca()}
+function arranca(){if(!corre){corre=true;requestAnimationFrame(paso)}}
+function paso(t){
+  F.clearRect(0,0,vw,vh);
+  for(const p of pet){p.x+=p.vx+Math.sin(p.y/60)*.5;p.y+=p.vy;p.vy=Math.min(p.vy+.03,p.top||1.5);p.vx*=.985;p.a+=p.va;
+    if(p.y>vh+20){if(p.una){p.fin=1;continue}Object.assign(p,petalo(),{y:-20})}
+    F.save();F.translate(p.x,p.y);F.rotate(p.a);F.scale(1,.55+.4*Math.sin(p.y/40));F.fillStyle=p.c;F.beginPath();F.moveTo(0,-p.s);F.bezierCurveTo(p.s*1.2,-p.s,p.s,p.s*.8,0,p.s);F.bezierCurveTo(-p.s,p.s*.8,-p.s*1.2,-p.s,0,-p.s);F.fill();F.restore()}
+  pet=pet.filter(p=>!p.fin);
+  if(t<hasta&&t>prox){estalla();prox=t+azar(260,750)}
+  for(const c of chis){c.x+=c.vx;c.y+=c.vy;c.vx*=.975;c.vy=c.vy*.975+.035;c.t-=.013;if(c.t>0){F.globalAlpha=c.t;F.fillStyle=c.c;F.beginPath();F.arc(c.x,c.y,2.3,0,7);F.fill()}}
+  F.globalAlpha=1;chis=chis.filter(c=>c.t>0);
+  if(pet.length||chis.length||t<hasta)requestAnimationFrame(paso);else corre=false;
+}
+
+/* Espectáculo de medianoche: 3, 2, 1, cohete, "Feliz 2027" en chispas que caen como pétalos */
+const brillo=c=>{const k=document.createElement('canvas');k.width=k.height=32;const g=k.getContext('2d'),q=g.createRadialGradient(16,16,0,16,16,16);
+  q.addColorStop(0,'#fff');q.addColorStop(.22,c);q.addColorStop(1,'transparent');g.fillStyle=q;g.fillRect(0,0,32,32);return k};
+const ORO=brillo('#ffc66b'),ROSA=brillo('#ff5c74'),MARFIL=brillo('#ffe9da');
+async function espectaculo(fin){
+  if(calm)return fin();
+  if(!$('show').hidden)return;
+  try{await document.fonts.load('80px Gloock')}catch{}
+  $('show').hidden=false;$('salta').focus({preventScroll:true});
+  const cv=$('cielo'),C=cv.getContext('2d'),q=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight,agua=h*.8;
+  cv.width=w*q;cv.height=h*q;
+  const puntos=(lineas,n)=>{const k=document.createElement('canvas');k.width=w;k.height=Math.ceil(agua);const g=k.getContext('2d',{willReadFrequently:true});g.textAlign='center';g.textBaseline='middle';
+    for(const[t,y,frac,max]of lineas){g.font='100px Gloock,Georgia,serif';const z=Math.min(100*w*frac/g.measureText(t).width,max);g.font=z+'px Gloock,Georgia,serif';g.fillText(t,w/2,y)}
+    const d=g.getImageData(0,0,k.width,k.height).data,l=[];for(let y=0;y<k.height;y+=2)for(let x=0;x<w;x+=2)if(d[(y*k.width+x)*4+3]>128)l.push([x,y]);
+    return Array.from({length:l.length?n:0},()=>l[Math.floor(Math.random()*l.length)])};
+  const cx=w/2,cy=agua*.46,num=[3,2,1].map(v=>puntos([[String(v),cy,.5,agua*.5]],420));
+  const P=puntos([['Feliz',agua*.17,.42,agua*.17],['2027',agua*.42,.84,agua*.38],[NOMBRE,agua*.68,.62,agua*.17]],1900).map(([x,y])=>({x,y,a:azar(0,6.28),v:azar(.15,1),f:azar(0,6),s:y<agua*.265?MARFIL:y<agua*.57?ORO:ROSA,r:azar(4,8),c:['#cf3570','#ffb0cb','#b02a5f'][Math.floor(azar(0,3))],d:azar(0,1.3)}));
+  const est=Array.from({length:70},()=>[azar(0,w),azar(0,agua*.8),azar(.5,1.4)]);
+  const edif=[],luz=[];for(let x=0;x<w;){const a=azar(18,46),b=azar(.04,.17)*h;edif.push([x,a,b]);for(let i=x+5;i<x+a-5;i+=7)for(let j=agua-b+7;j<agua-5;j+=9)if(Math.random()<.4)luz.push([i,j]);x+=a+azar(0,4)}
+  let bom=[],sig=5.4,t0=performance.now(),vivo=true;
+  const sp=(k,x,y,d)=>C.drawImage(k,x-d/2,y-d/2,d,d);
+  const acaba=()=>{if(!vivo)return;vivo=false;$('show').hidden=true;fin()};
+  $('salta').onclick=acaba;
+  const cuadro=now=>{
+    if(!vivo)return;const t=(now-t0)/1000;
+    C.setTransform(q,0,0,q,0,0);C.globalCompositeOperation='source-over';C.globalAlpha=1;
+    const f=C.createLinearGradient(0,0,0,agua);f.addColorStop(0,'#0b0310');f.addColorStop(1,'#401040');C.fillStyle=f;C.fillRect(0,0,w,h);
+    C.fillStyle='#ffe9da';for(const[x,y,z]of est){C.globalAlpha=.3+.3*Math.sin(t*2+x);C.fillRect(x,y,z,z)}
+    C.globalAlpha=1;
+    const flash=t>3.9?Math.max(0,1-(t-3.9)/1.4):0;
+    C.fillStyle='#140418';for(const[x,a,b]of edif)C.fillRect(x,agua-b,a,b);
+    C.fillStyle='#ffc98a';C.globalAlpha=.65;for(const[x,y]of luz)C.fillRect(x,y,2,3);
+    C.globalCompositeOperation='lighter';C.globalAlpha=1;
+    if(t<3){const i=Math.floor(t),u=t-i,e=Math.min(1,u*4),al=u>.75?(1-u)*4:1;C.globalAlpha=al;
+      for(const[x,y]of num[i])sp(ORO,cx+(x-cx)*(1.5-.5*e),cy+(y-cy)*(1.5-.5*e),7)}
+    else if(t<3.9){const u=(t-3)/.9,y=agua+(cy-agua)*(1-(1-u)**2);for(let i=0;i<22;i++){C.globalAlpha=1-i/22;sp(ORO,cx+Math.sin(i*2+t*30)*i*.12,y+i*9,i?12-i*.35:44)}}
+    if(flash){C.globalAlpha=flash;sp(MARFIL,cx,cy,w*1.1*(1.3-flash*.5))}
+    if(t>=3.9){
+      const u=t-3.9,ex=1-Math.exp(-u*3.2),j=Math.min(1,Math.max(0,(u-.5)/1.3)),m=j*j*(3-2*j),R=Math.min(w,agua)*.48;
+      for(const p of P){const bx=cx+Math.cos(p.a)*R*p.v*ex,by=cy+Math.sin(p.a)*R*p.v*ex+u*u*8*(1-m),x=bx+(p.x-bx)*m,y=by+(p.y-by)*m,k=t-9-p.d;
+        if(k<=0){C.globalAlpha=.55+.45*Math.sin(t*6+p.f);sp(p.s,x,y,m<1?8:6.5)}}
+      C.globalCompositeOperation='source-over';
+      for(const p of P){const k=t-9-p.d;if(k<=0||p.v<.35&&k>1.2)continue;const y=p.y+38*k*k+20*k,x=p.x+Math.sin(k*2+p.f)*16;if(y>h+10)continue;
+        C.globalAlpha=Math.min(1,k*2);C.save();C.translate(x,y);C.rotate(p.f+k*2);C.scale(1,.5+.4*Math.sin(k*5+p.f));C.fillStyle=p.c;C.beginPath();C.arc(0,0,p.r*Math.min(1,.3+k),0,7);C.fill();C.restore()}
+      C.globalCompositeOperation='lighter';
+    }
+    if(t>sig&&t<11){sig=t+azar(.25,.6);const x=azar(.06,.94)*w,y=azar(.06,.62)*agua,k=[ROSA,ORO,MARFIL][Math.floor(azar(0,3))];for(let i=0;i<46;i++)bom.push([x,y,i/46*6.283,azar(.7,1)*Math.min(w,h)*.17,t,k])}
+    for(const[x,y,a,v,b,k]of bom){const u=t-b;C.globalAlpha=Math.max(0,1-u/1.6)*.7;const e=1-Math.exp(-u*3);sp(k,x+Math.cos(a)*v*e,y+Math.sin(a)*v*e+u*u*16,6)}
+    bom=bom.filter(b=>t-b[4]<1.6);
+    /* reflejo en el agua */
+    C.globalCompositeOperation='source-over';C.globalAlpha=1;C.fillStyle='#100313';C.fillRect(0,agua,w,h-agua);
+    const alto=h-agua;C.globalAlpha=.5;
+    for(let y=0;y<alto;y+=3){const o=Math.sin(y*.35+t*3)*(1+y*.05);C.drawImage(cv,0,Math.max(0,(agua-(y+3)*3.6)*q),w*q,10*q,o,agua+y,w,3)}
+    C.globalAlpha=1;
+    t<12.2?requestAnimationFrame(cuadro):acaba();
+  };
+  requestAnimationFrame(n=>{t0=n;cuadro(n)});
+}
+
+/* Música suave original (cajita musical) */
+let ac,vol,suena=true,tm;
+function musica(){try{ac=new (window.AudioContext||webkitAudioContext)();vol=ac.createGain();vol.gain.value=.16;vol.connect(ac.destination);
+  const ac4=[[60,64,67,71],[57,60,64,69],[53,57,60,64],[55,59,62,67]],orden=[0,2,1,3,2,1,3,2];let k=0,cu=ac.currentTime+.1;
+  tm=setInterval(()=>{if(cu<ac.currentTime)cu=ac.currentTime+.05;while(cu<ac.currentTime+1.2){const m=ac4[Math.floor(k/8)%4][orden[k%8]]+12;
+    [[1,.5],[3,.08]].forEach(([h,a])=>{const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=440*2**((m-69)/12)*h;e.gain.setValueAtTime(0,cu);e.gain.linearRampToValueAtTime(a,cu+.01);e.gain.exponentialRampToValueAtTime(.001,cu+1.9);o.connect(e).connect(vol);o.start(cu);o.stop(cu+2)});
+    k++;cu+=.42}},300);$('snd').hidden=false}catch{}}
+$('snd').onclick=()=>{suena=!suena;suena?ac.resume():ac.suspend();$('snd').textContent=suena?'Quitar música':'Poner música'};
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():suena&&ac.resume()});
+
+/* Abrir */
+let ya=false;
+$('env').onclick=()=>{if(ya)return;ya=true;$('env').classList.add('open');musica();
+  if(!calm){for(let i=0;i<60;i++){pet.push(petalo({x:vw/2,y:vh/2,vx:azar(-9,9),vy:azar(-9,-1),top:2.4,una:1}))}for(let i=0;i<16;i++)pet.push(petalo());arranca()}
+  setTimeout(()=>{$('intro').style.opacity=0},calm?0:900);
+  setTimeout(()=>{$('intro').hidden=true;$('ramo').hidden=false;$('stage').classList.add('in');if(abierta())fiesta()},calm?0:1600)};
+}
+</script>
+</body>
+</html>
