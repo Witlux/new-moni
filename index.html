@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#1d0620">
 <title>Para Mónica</title>
 <meta name="claude:search" content="Regalo digital de fin de año: un sobre con sello de cera que al tocarlo se abre y muestra un ramo de rosas con pétalos hechos de letras. Cada rosa de color rosa guarda una carta y la rosa blanca se abre a medianoche con cuenta regresiva, un espectáculo de fuegos artificiales sobre una ciudad que forma Feliz 2027 y lluvia de pétalos. Fondo ciruela oscuro, papel marfil y música suave.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Figtree:wght@400;600&family=Gloock&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Figtree:wght@400;600&family=Gloock&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Noche color vino, rosas rojas hechas de letras, papel rosa y marfil */
 :root{color-scheme:dark;--wine:#1d0620;--red:#cf3570;--paper:#f3e4cf;--ivory:#fff3ea;--ink:#351030}
@@ -24,10 +26,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <body>
 
 <style>
+#intro{transition:opacity .35s}
 #intro h1{font-size:clamp(38px,9vw,60px)}
 #env{position:relative;width:min(84vw,440px);aspect-ratio:3/2;filter:drop-shadow(0 22px 26px #0009)}
 #env svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#flap{transform-origin:150px 4px;transition:transform .7s ease-in}
+#flap{transform-origin:150px 4px;transition:transform .45s ease-in}
 #seal{position:absolute;left:50%;top:53%;width:27%;translate:-50% -50%;transition:opacity .35s,scale .35s}
 #env.open #flap{transform:scaleY(-.9)}
 #env.open #seal{opacity:0;scale:1.5}
@@ -232,15 +235,33 @@ function rosa(size,tono,seed){
   });
   return c;
 }
-const S=[rosa(420,'roja',7),rosa(420,'roja',91),rosa(420,'roja',333)],W=rosa(460,'blanca',52);
+const S=[null,null,null];let W=null,rosas=[],blanca=null;
+const pausa=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+// Yield until the next paint before each expensive canvas operation.
+const despuesDePintar=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+let ramoListo=null;
+function prepararRamo(){
+  if(!ramoListo)ramoListo=(async()=>{
+    await despuesDePintar();S[0]=rosa(420,'roja',7);dibujarSello();
+    await despuesDePintar();S[1]=rosa(420,'roja',91);
+    await despuesDePintar();S[2]=rosa(420,'roja',333);
+    await despuesDePintar();W=rosa(460,'blanca',52);
+    await despuesDePintar();construirRamo();pinta();
+  })();
+  return ramoListo;
+}
 
 /* Sello de cera */
-{const g=$('seal').getContext('2d');g.translate(130,130);g.beginPath();
+function dibujarSello(){const g=$('seal').getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,260,260);g.translate(130,130);g.beginPath();
  for(let a=0;a<6.3;a+=.1){const r=112+6*Math.sin(a*5)+4*Math.sin(a*8+1);g.lineTo(r*Math.cos(a),r*Math.sin(a))}
  g.fillStyle='#b02a5f';g.shadowColor='#0008';g.shadowBlur=12;g.shadowOffsetY=5;g.fill();g.shadowColor='transparent';
- g.beginPath();g.arc(0,0,92,0,7);g.fillStyle='#861a45';g.fill();g.drawImage(S[0],-88,-88,176,176)}
+ g.beginPath();g.arc(0,0,92,0,7);g.fillStyle='#861a45';g.fill();if(S[0])g.drawImage(S[0],-88,-88,176,176);else{g.fillStyle='#fff3ea';g.font='bold 55px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText('♥',0,4)}}
+dibujarSello();
+
+const vistas=new Set((()=>{try{return JSON.parse(localStorage.getItem('ramo-monica-vistas'))||[]}catch{return[]}})());
 
 /* Ramo */
+function construirRamo(){
 const leaf=(x,y,a,s=1)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M0 0C26-14 30-52 0-84-30-52-26-14 0 0Z" fill="#2f6b3c"/><path d="M0 0C26-14 30-52 0-84Z" fill="#1f4f2c"/></g>`;
 const POS=[[200,66],[104,104],[296,104],[90,204],[310,204],[200,256]];
 const FILL=[[148,60],[252,60],[62,150],[338,150],[146,232],[254,232],[150,128],[250,128]];
@@ -252,11 +273,11 @@ $('stage').innerHTML=`<svg viewBox="0 0 400 476" aria-hidden="true">
  <g stroke="#2f6b3c" stroke-width="7" stroke-linecap="round"><path d="M190 390 150 468M196 390 178 474M202 390 204 476M207 390 230 473M212 390 254 465"/></g></svg>`;
 let n=0;
 FILL.forEach(([x,y],i)=>put(document.createElement('div'),x,y,92,S[i%3],i*1.7,n++));
-const vistas=new Set((()=>{try{return JSON.parse(localStorage.getItem('ramo-monica-vistas'))||[]}catch{return[]}})());
+
 const TAG='<svg class="tag" viewBox="0 0 40 28" aria-hidden="true"><rect width="40" height="28" rx="2" fill="#fff3ea"/><path d="M1 1 20 16 39 1" fill="none" stroke="#c4a98a" stroke-width="2"/><circle cx="20" cy="15" r="4.5" fill="#cf3570"/></svg>';
 const boton=(x,y,d,src,rot,label,fn)=>{const b=document.createElement('button');put(b,x,y,d,src,rot,n++);b.setAttribute('aria-label',label);b.insertAdjacentHTML('beforeend',TAG);b.onclick=fn;return b};
-const rosas=CARTAS.map((c,i)=>POS[i]&&boton(...POS[i],118,S[i%3],i*2.1,'Carta: '+c[0],()=>{ver(...c);marcar(i)}));
-const blanca=boton(200,162,134,W,0,'Rosa blanca, carta de medianoche',()=>{
+rosas=CARTAS.map((c,i)=>POS[i]&&boton(...POS[i],118,S[i%3],i*2.1,'Carta: '+c[0],()=>{ver(...c);marcar(i)}));
+blanca=boton(200,162,134,W,0,'Rosa blanca, carta de medianoche',()=>{
   if(abierta()){blanca.classList.add('seen');espectaculo(()=>{ver(...FINAL,false,true);fiesta()})}
   else ver('Todavía no','Esta es la última carta y se abre sola cuando den las 12.\nGuarda este link y vuelve a medianoche.',true,true);
 });
@@ -267,17 +288,22 @@ $('stage').insertAdjacentHTML('beforeend',`<svg viewBox="0 0 400 476" aria-hidde
  <path d="M200 394C160 352 122 366 126 392 130 420 172 416 200 394Z" fill="#cf3570"/><path d="M200 394C240 352 278 366 274 392 270 420 228 416 200 394Z" fill="#cf3570"/>
  <path d="M200 394C172 378 150 378 146 391 152 404 176 404 200 394ZM200 394C228 378 250 378 254 391 248 404 224 404 200 394Z" fill="#8f1d4b"/><rect x="187" y="382" width="26" height="25" rx="7" fill="#f26a9c"/></svg>`);
 
+}
+
 function pinta(){rosas.forEach((b,i)=>b?.classList.toggle('seen',vistas.has(i)));
   const f=CARTAS.length-vistas.size;$('left').textContent=f>0?(f===1?'Te falta 1 por abrir':`Toca una. Te faltan ${f} por abrir`):'Ya las leíste todas. Queda la blanca'}
 function marcar(i){vistas.add(i);try{localStorage.setItem('ramo-monica-vistas',JSON.stringify([...vistas]))}catch{}pinta()}
-const G=[rosa(1000,'roja',7),rosa(1000,'blanca',52)];
+const G=[null,null];let cabeceraActual=0,trabajoCabecera=0;
+function dibujarCabecera(src,b){const q=src.width/1000,g=$('big').getContext('2d');g.clearRect(0,0,960,340);g.drawImage(src,20*q,(b?300:330)*q,960*q,340*q,0,0,960,340)}
 function ver(t,x,sin,b){
-  $('big').getContext('2d').drawImage(G[b?1:0],20,b?300:330,960,340,0,0,960,340);
+  const i=b?1:0;cabeceraActual=i;const turno=++trabajoCabecera;
+  dibujarCabecera(G[i]||(b?W:S[0]),b);
   $('tit').textContent=t;
   const txt=$('txt');txt.replaceChildren();
   x.split(/\n+/).filter(Boolean).forEach(s=>{const p=document.createElement('p');p.textContent=s;txt.append(p)});
   if(!sin){const firma=document.createElement('p');firma.className='firma';firma.textContent=FIRMA;txt.append(firma)}
   $('card').showModal();document.querySelector('.sheet').scrollTop=0;
+  if(!G[i])despuesDePintar().then(()=>{if(!$('card').open||turno!==trabajoCabecera)return;G[i]=rosa(1000,b?'blanca':'roja',b?52:7);if($('card').open&&cabeceraActual===i&&turno===trabajoCabecera)dibujarCabecera(G[i],b)});
 }
 $('back').onclick=()=>$('card').close();
 $('card').onclick=e=>{if(e.target===$('card'))$('card').close()};
@@ -385,10 +411,16 @@ document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspe
 
 /* Abrir */
 let ya=false;
-$('env').onclick=()=>{if(ya)return;ya=true;$('env').classList.add('open');musica();
+$('env').onclick=async()=>{if(ya)return;ya=true;$('env').classList.add('open');musica();
   if(!calm){for(let i=0;i<60;i++){pet.push(petalo({x:vw/2,y:vh/2,vx:azar(-9,9),vy:azar(-9,-1),top:2.4,una:1}))}for(let i=0;i<16;i++)pet.push(petalo());arranca()}
-  setTimeout(()=>{$('intro').style.opacity=0},calm?0:900);
-  setTimeout(()=>{$('intro').hidden=true;$('ramo').hidden=false;$('stage').classList.add('in');if(abierta())fiesta()},calm?0:1600)};
+  // Animate immediately; never reveal an incomplete bouquet or a blank screen.
+  await Promise.all([prepararRamo(),pausa(calm?0:440)]);
+  $('intro').style.opacity=0;
+  if(!calm)await pausa(350);
+  $('intro').hidden=true;$('ramo').hidden=false;$('stage').classList.add('in');if(abierta())fiesta();
+};
+// Allow the envelope to be painted before precomputing the four original roses.
+requestAnimationFrame(()=>setTimeout(()=>{prepararRamo()},0));
 }
 </script>
 </body>
